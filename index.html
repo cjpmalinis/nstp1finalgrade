@@ -4,7 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NSTP Grade Inquiry Portal | SY 2026–2027</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--green:#123b32;--green2:#1b604c;--gold:#e7c979;--ink:#17211d;--muted:#68756f;--bg:#f4f7f4;--card:#fff;--red:#b42335}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 5%,#d8eee5 0,transparent 27%),linear-gradient(135deg,#f5f8f4,#edf3f0);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
@@ -28,18 +29,23 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 <main class="wrap">
 <section class="card">
 <h2>Check Your Final Grade</h2>
-<p class="muted">Enter your existing NSTP Student Number to view your published Final Rating (FG). Only the Final Rating – FG will be displayed.</p>
+<p class="muted">Enter your existing NSTP Student Number to view your published Final Rating (TrG). Only the Final Rating – TrG (1.0–5.0) will be displayed.</p>
 <div class="field"><input id="studentNo" maxlength="14" placeholder="Example: 2026-LTS-001" autocomplete="off"><button id="lookupBtn" onclick="lookupGrade()">VIEW MY FINAL GRADE</button></div>
 <div id="message" role="status"></div>
 <div class="result" id="result">
- <div class="resulthead"><div><span class="pill">PUBLISHED FINAL GRADE</span><h2 id="studentName" style="margin:12px 0 2px"></h2><div class="muted" id="studentDetails"></div></div><div style="text-align:right"><small class="muted">FINAL RATING – TrG (1.0–5.0)</small><div class="grade" id="gradeValue">—</div></div></div>
+ <div class="resulthead"><div><span class="pill">PUBLISHED FINAL TrG</span><h2 id="studentName" style="margin:12px 0 2px"></h2><div class="muted" id="studentDetails"></div></div><div style="text-align:right"><small class="muted">FINAL RATING – TrG (1.0–5.0)</small><div class="grade" id="gradeValue">—</div></div></div>
  <div class="meta"><div><small>Subject</small><b id="subjectValue"></b></div><div><small>Academic Year</small><b id="yearValue"></b></div><div><small>Remarks</small><b id="remarksValue"></b></div></div>
  <div class="quote"><strong id="seasonLabel">A little holiday inspiration</strong><p id="quoteText"></p><small id="quoteAuthor"></small></div>
 </div>
 </section>
 <section class="card"><h2>✨ A Season of Hope</h2><p class="muted">May this Christmas bring you peace, and may the New Year open doors to learning, growth, and new opportunities. Keep believing in what you can become.</p></section>
 
-<section class="card" id="adminLoginCard">\n <h2>Instructor Login</h2><p class="muted">Authorized instructor access only.</p>\n <div class="field"><input id="adminEmail" type="email" placeholder="Admin email"><input id="adminPassword" type="password" placeholder="Password"><button onclick="signIn()">SIGN IN</button></div>\n <div id="loginMessage" class="muted"></div>\n</section>\n<section class="card admin" id="adminPanel">
+<section class="card" id="adminLoginCard">
+ <h2>Instructor Login</h2><p class="muted">Authorized instructor access only.</p>
+ <div class="field"><input id="adminEmail" type="email" placeholder="Admin email"><input id="adminPassword" type="password" placeholder="Password"><button onclick="signIn()">SIGN IN</button></div>
+ <div id="loginMessage" class="muted"></div>
+</section>
+<section class="card admin" id="adminPanel">
  <div class="adminbar"><div><h2>Instructor / Admin</h2><div class="muted">Upload a CSV file containing the final rating FG only.</div></div><button class="light" onclick="signOut()">Sign out</button></div>
  <div style="margin:16px 0"><button class="light" onclick="downloadTemplate()">DOWNLOAD CSV TEMPLATE</button></div>
  <label><b>Upload grade file (CSV or Excel)</b><br><input type="file" id="csvFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="margin-top:9px"></label>
@@ -97,7 +103,9 @@ async function signIn(){
 }
 async function signOut(){await sb.auth.signOut();document.getElementById("adminPanel").style.display="none";document.getElementById("adminLoginCard").style.display="block";document.getElementById("loginMessage").textContent="Signed out."}
 function downloadTemplate(){
- const csv="student_number,subject,academic_year,final_trg,remarks\n2026-LTS-001,NSTP 1,2026-2027,1.5,PASSED\n";
+ const csv="student_number,subject,academic_year,final_trg,remarks
+2026-LTS-001,NSTP 1,2026-2027,1.5,PASSED
+";
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="NSTP_Final_Grade_Template.csv";a.click();URL.revokeObjectURL(a.href)
 }
 async function uploadGrades(){
