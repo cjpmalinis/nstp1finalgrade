@@ -32,7 +32,7 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 <div class="field"><input id="studentNo" maxlength="14" placeholder="Example: 2026-LTS-001" autocomplete="off"><button id="lookupBtn" onclick="lookupGrade()">VIEW MY FINAL GRADE</button></div>
 <div id="message" role="status"></div>
 <div class="result" id="result">
- <div class="resulthead"><div><span class="pill">PUBLISHED FINAL GRADE</span><h2 id="studentName" style="margin:12px 0 2px"></h2><div class="muted" id="studentDetails"></div></div><div style="text-align:right"><small class="muted">FINAL RATING – TrG</small><div class="grade" id="gradeValue">—</div></div></div>
+ <div class="resulthead"><div><span class="pill">PUBLISHED FINAL GRADE</span><h2 id="studentName" style="margin:12px 0 2px"></h2><div class="muted" id="studentDetails"></div></div><div style="text-align:right"><small class="muted">FINAL RATING – TrG (1.0–5.0)</small><div class="grade" id="gradeValue">—</div></div></div>
  <div class="meta"><div><small>Subject</small><b id="subjectValue"></b></div><div><small>Academic Year</small><b id="yearValue"></b></div><div><small>Remarks</small><b id="remarksValue"></b></div></div>
  <div class="quote"><strong id="seasonLabel">A little holiday inspiration</strong><p id="quoteText"></p><small id="quoteAuthor"></small></div>
 </div>
@@ -49,8 +49,8 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 </main>
 <footer>Instructor-managed grade inquiry service · Not an official institutional student information system.</footer>
 <script>
-const SUPABASE_URL="https://edqwkorpppwwpibdfrjl.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_aXpIvVDCADsWrNdj5qPTuA_8Na8uqLd";
+const SUPABASE_URL="https://wkxyhtbtgxplucqydqvh.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_vtXkEFurvDmCtsorHQ2_XA_9TZv5YYG";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const quotes=[
 ["Christmas","May the light of Christmas fill your heart with hope and remind you that every small act of kindness matters.","Holiday encouragement"],
