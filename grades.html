@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSTP Grade Inquiry Portal | SY 2026–2027</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--green:#123b32;--green2:#1b604c;--gold:#e7c979;--ink:#17211d;--muted:#68756f;--bg:#f4f7f4;--card:#fff;--red:#b42335}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 5%,#d8eee5 0,transparent 27%),linear-gradient(135deg,#f5f8f4,#edf3f0);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#0d3029,#1d604b);color:#fff;padding:28px 18px 34px;text-align:center;border-bottom:5px solid var(--gold)}
+.brand{font-size:12px;letter-spacing:2px;color:#e8d79d;font-weight:800}.hero{font-size:clamp(27px,5vw,42px);font-weight:900;margin:10px 0 4px}.sub{color:#e2eee8}
+.wrap{max-width:980px;margin:26px auto;padding:0 16px}.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 12px 35px #1d49330c;border:1px solid #e7eee9;margin-bottom:18px}
+h2{margin:0 0 12px;font-size:21px}.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.field{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.field input{flex:1;min-width:220px;border:1px solid #d8e2dc;border-radius:12px;padding:15px;font-size:16px}
+button{border:0;border-radius:12px;padding:14px 18px;font-weight:800;cursor:pointer;background:var(--green);color:#fff}button:hover{background:var(--green2)}button.light{background:#edf4ef;color:var(--green)}button.danger{background:var(--red)}
+#message{margin-top:12px;font-size:14px;color:var(--red)}.result{display:none;border:1px solid #dce9df;background:#fbfefb;border-radius:16px;padding:20px;margin-top:20px}
+.resulthead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.grade{font-size:clamp(45px,8vw,68px);font-weight:950;color:var(--green);line-height:1.1;margin:12px 0}.pill{display:inline-block;border-radius:999px;background:#e4f3e8;color:#17603c;padding:6px 11px;font-size:12px;font-weight:900}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}.meta div{background:#f3f7f4;border-radius:10px;padding:12px}.meta small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:800}.meta b{display:block;margin-top:4px}
+.quote{background:linear-gradient(120deg,#fff8e6,#fffdf7);border:1px solid #f1e2b8;border-radius:16px;padding:18px;margin-top:18px}.quote strong{color:#805e12}.quote p{font-size:17px;font-weight:700;margin:8px 0}.quote small{color:#8a7951}
+.admin{display:none}.adminbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.admin input{border:1px solid #d8e2dc;border-radius:10px;padding:12px;max-width:100%}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e8eee9;padding:9px;text-align:left}th{color:#607068;font-size:11px;text-transform:uppercase}
+footer{text-align:center;padding:25px;color:#718078;font-size:12px}
+@media(max-width:600px){.card{padding:18px}.field button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">LIGAO COMMUNITY COLLEGE • NSTP</div><div class="hero">🎄 NSTP GRADE INQUIRY PORTAL</div><div class="sub">School Year 2026–2027 · Your progress, one step at a time.</div></header>
+<main class="wrap">
+<section class="card">
+<h2>Check Your Final Grade</h2>
+<p class="muted">Enter your existing NSTP Student Number to view your published Final Rating (FG). Only the Final Rating – FG will be displayed.</p>
+<div class="field"><input id="studentNo" maxlength="14" placeholder="Example: 2026-LTS-001" autocomplete="off"><button id="lookupBtn" onclick="lookupGrade()">VIEW MY FINAL GRADE</button></div>
+<div id="message" role="status"></div>
+<div class="result" id="result">
+ <div class="resulthead"><div><span class="pill">PUBLISHED FINAL GRADE</span><h2 id="studentName" style="margin:12px 0 2px"></h2><div class="muted" id="studentDetails"></div></div><div style="text-align:right"><small class="muted">FINAL RATING – TrG</small><div class="grade" id="gradeValue">—</div></div></div>
+ <div class="meta"><div><small>Subject</small><b id="subjectValue"></b></div><div><small>Academic Year</small><b id="yearValue"></b></div><div><small>Remarks</small><b id="remarksValue"></b></div></div>
+ <div class="quote"><strong id="seasonLabel">A little holiday inspiration</strong><p id="quoteText"></p><small id="quoteAuthor"></small></div>
+</div>
+</section>
+<section class="card"><h2>✨ A Season of Hope</h2><p class="muted">May this Christmas bring you peace, and may the New Year open doors to learning, growth, and new opportunities. Keep believing in what you can become.</p></section>
+
+<section class="card" id="adminLoginCard">\n <h2>Instructor Login</h2><p class="muted">Authorized instructor access only.</p>\n <div class="field"><input id="adminEmail" type="email" placeholder="Admin email"><input id="adminPassword" type="password" placeholder="Password"><button onclick="signIn()">SIGN IN</button></div>\n <div id="loginMessage" class="muted"></div>\n</section>\n<section class="card admin" id="adminPanel">
+ <div class="adminbar"><div><h2>Instructor / Admin</h2><div class="muted">Upload a CSV file containing the final rating FG only.</div></div><button class="light" onclick="signOut()">Sign out</button></div>
+ <div style="margin:16px 0"><button class="light" onclick="downloadTemplate()">DOWNLOAD CSV TEMPLATE</button></div>
+ <label><b>Upload grade file (CSV or Excel)</b><br><input type="file" id="csvFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="margin-top:9px"></label>
+ <div class="field"><button onclick="uploadGrades()">UPLOAD / UPDATE GRADES</button><button class="light" onclick="loadGradeCount()">REFRESH COUNT</button></div>
+ <div id="adminMessage" class="muted" style="margin-top:12px"></div>
+</section>
+</main>
+<footer>Instructor-managed grade inquiry service · Not an official institutional student information system.</footer>
+<script>
+const SUPABASE_URL="https://edqwkorpppwwpibdfrjl.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_aXpIvVDCADsWrNdj5qPTuA_8Na8uqLd";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const quotes=[
+["Christmas","May the light of Christmas fill your heart with hope and remind you that every small act of kindness matters.","Holiday encouragement"],
+["Christmas","The best gifts are not wrapped in paper: they are love, gratitude, friendship, and time shared with others.","Holiday encouragement"],
+["Christmas","Let this season remind you that new beginnings often start with a grateful heart.","Holiday encouragement"],
+["Christmas","May your Christmas be peaceful, meaningful, and filled with reasons to keep moving forward.","Holiday encouragement"],
+["Christmas","A little kindness can make someone's season brighter. Be the reason someone smiles today.","Holiday encouragement"],
+["New Year","Every new year is another chance to learn, improve, and become the person you hope to be.","New Year inspiration"],
+["New Year","Do not be afraid to start again. This time, you are beginning with more wisdom and experience.","New Year inspiration"],
+["New Year","Small steps taken consistently can lead to remarkable achievements. Keep going!","New Year inspiration"],
+["New Year","Let your goals be bigger than your fears and your effort stronger than your doubts.","New Year inspiration"],
+["New Year","A new chapter begins. Fill it with courage, discipline, gratitude, and purpose.","New Year inspiration"]
+];
+function showQuote(){const q=quotes[Math.floor(Math.random()*quotes.length)];document.getElementById("seasonLabel").textContent=q[0]+" inspiration";document.getElementById("quoteText").textContent="“"+q[1]+"”";document.getElementById("quoteAuthor").textContent=q[2]}
+function cleanSN(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"")}
+async function lookupGrade(){
+ const sn=cleanSN(document.getElementById("studentNo").value),msg=document.getElementById("message"),res=document.getElementById("result"),btn=document.getElementById("lookupBtn");
+ msg.textContent="";res.style.display="none";
+ if(!/^2026-LTS-\d{3}$/.test(sn)){msg.textContent="Please enter a valid Student Number (e.g. 2026-LTS-001).";return}
+ btn.disabled=true;btn.textContent="SEARCHING…";
+ try{
+  const {data,error}=await sb.rpc("lookup_nstp_final_grade",{p_student_number:sn});
+  if(error)throw error;
+  if(!data||!data.length){msg.textContent="No published final grade was found for this Student Number. Please check the number or contact your instructor.";return}
+  const d=data[0];document.getElementById("studentName").textContent=d.full_name;
+  document.getElementById("studentDetails").textContent=d.student_number+" · "+(d.block||"");
+  document.getElementById("gradeValue").textContent=Number(d.final_trg).toFixed(1);
+  document.getElementById("subjectValue").textContent=d.subject;
+  document.getElementById("yearValue").textContent=d.academic_year;
+  document.getElementById("remarksValue").textContent=d.remarks||"—";
+  showQuote();res.style.display="block";
+ }catch(e){msg.textContent="Unable to retrieve the grade. Please try again later.";console.error(e)}
+ finally{btn.disabled=false;btn.textContent="VIEW MY FINAL GRADE"}
+}
+document.getElementById("studentNo").addEventListener("keydown",e=>{if(e.key==="Enter")lookupGrade()});
+async function signIn(){
+ const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
+ const m=document.getElementById("loginMessage");m.textContent="Signing in…";
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){m.textContent=error.message;return}
+ const {data:role,error:re}=await sb.from("user_roles").select("role").eq("user_id",data.user.id).maybeSingle();
+ if(re||role?.role!=="admin"){await sb.auth.signOut();m.textContent="This account is not authorized as an administrator.";return}
+ document.getElementById("adminPanel").style.display="block";document.getElementById("adminLoginCard").style.display="none";m.textContent="Signed in as administrator.";loadGradeCount();
+}
+async function signOut(){await sb.auth.signOut();document.getElementById("adminPanel").style.display="none";document.getElementById("adminLoginCard").style.display="block";document.getElementById("loginMessage").textContent="Signed out."}
+function downloadTemplate(){
+ const csv="student_number,subject,academic_year,final_trg,remarks\n2026-LTS-001,NSTP 1,2026-2027,1.5,PASSED\n";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="NSTP_Final_Grade_Template.csv";a.click();URL.revokeObjectURL(a.href)
+}
+async function uploadGrades(){
+ const f=document.getElementById("csvFile").files[0],m=document.getElementById("adminMessage");if(!f){m.textContent="Choose a CSV file first.";return}
+ m.textContent="Reading grade file…";
+ const parseRows=async()=>{
+  let raw=[];
+  if(/\\.(xlsx|xls)$/i.test(f.name)){
+   const buf=await f.arrayBuffer();const wb=XLSX.read(buf,{type:"array"});raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+  }else{
+   raw=await new Promise((resolve,reject)=>Papa.parse(f,{header:true,skipEmptyLines:true,complete:r=>resolve(r.data),error:reject}));
+  }
+  try{
+   const rows=raw.map(r=>({student_number:cleanSN(r.student_number),subject:String(r.subject||"").trim(),academic_year:String(r.academic_year||"2026-2027").trim(),final_trg:Number(r.final_trg),remarks:String(r.remarks||"").trim() }))
+    .filter(r=>r.student_number&&r.subject&&Number.isFinite(r.final_trg));
+   if(!rows.length)throw new Error("No valid rows. Check the CSV headers and values.");
+   if(rows.some(r=>!/^2026-LTS-\d{3}$/.test(r.student_number)||r.final_trg<1||r.final_trg>5))throw new Error("Check Student Numbers and grades. TrG must be between 1.0 and 5.0.");
+   const {error}=await sb.from("nstp_final_trg_grades").upsert(rows,{onConflict:"student_number,subject,academic_year"});
+   if(error)throw error;
+   m.textContent=`Successfully uploaded/updated ${rows.length} final-grade records. They are now available to students.`;
+   document.getElementById("csvFile").value="";loadGradeCount();
+  }catch(e){m.textContent=e.message||"Upload failed."}
+ };
+ parseRows().catch(e=>m.textContent=e.message||"Could not read the file.");
+}
+async function loadGradeCount(){const {count,error}=await sb.from("nstp_final_trg_grades").select("*",{count:"exact",head:true});document.getElementById("adminMessage").textContent=error?error.message:`Current grade records: ${count??0}.`}
+</script>
+</body></html>
