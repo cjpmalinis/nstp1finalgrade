@@ -46,7 +46,7 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
  <div id="loginMessage" class="muted"></div>
 </section>
 <section class="card admin" id="adminPanel">
- <div class="adminbar"><div><h2>Instructor / Admin</h2><div class="muted">Upload a CSV file containing the final rating FG only.</div></div><button class="light" onclick="signOut()">Sign out</button></div>
+ <div class="adminbar"><div><h2>Instructor / Admin</h2><div class="muted">Upload a CSV or Excel file containing Student Number, Subject, Academic Year, final_trg, and Remarks.</div></div><button class="light" onclick="signOut()">Sign out</button></div>
  <div style="margin:16px 0"><button class="light" onclick="downloadTemplate()">DOWNLOAD CSV TEMPLATE</button></div>
  <label><b>Upload grade file (CSV or Excel)</b><br><input type="file" id="csvFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="margin-top:9px"></label>
  <div class="field"><button onclick="uploadGrades()">UPLOAD / UPDATE GRADES</button><button class="light" onclick="loadGradeCount()">REFRESH COUNT</button></div>
@@ -73,6 +73,7 @@ const quotes=[
 function showQuote(){const q=quotes[Math.floor(Math.random()*quotes.length)];document.getElementById("seasonLabel").textContent=q[0]+" inspiration";document.getElementById("quoteText").textContent="“"+q[1]+"”";document.getElementById("quoteAuthor").textContent=q[2]}
 function cleanSN(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"")}
 async function lookupGrade(){
+
  const sn=cleanSN(document.getElementById("studentNo").value),msg=document.getElementById("message"),res=document.getElementById("result"),btn=document.getElementById("lookupBtn");
  msg.textContent="";res.style.display="none";
  if(!/^2026-LTS-\d{3}$/.test(sn)){msg.textContent="Please enter a valid Student Number (e.g. 2026-LTS-001).";return}
@@ -88,24 +89,30 @@ async function lookupGrade(){
   document.getElementById("yearValue").textContent=d.academic_year;
   document.getElementById("remarksValue").textContent=d.remarks||"—";
   showQuote();res.style.display="block";
- }catch(e){msg.textContent="Unable to retrieve the grade. Please try again later.";console.error(e)}
+ }catch(e){msg.textContent="Grade lookup error: "+(e.message||"Please try again later.");console.error("Grade lookup error:",e)}
  finally{btn.disabled=false;btn.textContent="VIEW MY FINAL GRADE"}
 }
 document.getElementById("studentNo").addEventListener("keydown",e=>{if(e.key==="Enter")lookupGrade()});
 async function signIn(){
  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
  const m=document.getElementById("loginMessage");m.textContent="Signing in…";
- const {data,error}=await sb.auth.signInWithPassword({email,password});
- if(error){m.textContent=error.message;return}
- const {data:role,error:re}=await sb.from("user_roles").select("role").eq("user_id",data.user.id).maybeSingle();
- if(re||role?.role!=="admin"){await sb.auth.signOut();m.textContent="This account is not authorized as an administrator.";return}
- document.getElementById("adminPanel").style.display="block";document.getElementById("adminLoginCard").style.display="none";m.textContent="Signed in as administrator.";loadGradeCount();
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  const {data:role,error:re}=await sb.from("user_roles").select("role").eq("user_id",data.user.id).maybeSingle();
+  if(re)throw re;
+  if(role?.role!=="admin"){await sb.auth.signOut();throw new Error("This account has no admin role. Verify the Auth user UUID in public.user_roles.");}
+  document.getElementById("adminPanel").style.display="block";
+  document.getElementById("adminLoginCard").style.display="none";
+  m.textContent="Signed in as administrator.";
+  loadGradeCount();
+ }catch(e){m.textContent=e.message||"Sign-in failed.";console.error("Admin sign-in error:",e);}
 }
 async function signOut(){await sb.auth.signOut();document.getElementById("adminPanel").style.display="none";document.getElementById("adminLoginCard").style.display="block";document.getElementById("loginMessage").textContent="Signed out."}
 function downloadTemplate(){
- const csv="student_number,subject,academic_year,final_trg,remarks
-2026-LTS-001,NSTP 1,2026-2027,1.5,PASSED
-";
+ const csv=`student_number,subject,academic_year,final_trg,remarks
+2026-LTS-001,BSED 1 Social Studies A,2026-2027,1.5,PASSED
+`;
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="NSTP_Final_Grade_Template.csv";a.click();URL.revokeObjectURL(a.href)
 }
 async function uploadGrades(){
